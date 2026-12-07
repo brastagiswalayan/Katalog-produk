@@ -779,16 +779,16 @@
       submitBtn.textContent = "Mengirim pesanan...";
 
       const payload = {
-        nama: document.getElementById("nama").value.trim(),
-        no_wa: document.getElementById("noWa").value.trim(),
-        metode_kirim: document.getElementById("metodeKirim").value,
-        metode_pembayaran: metodeBayarEl.value,
-        alamat: document.getElementById("alamat").value.trim(),
-        catatan: document.getElementById("catatan").value.trim(),
-        total_belanja: totalBelanja,
-        bukti_transfer: buktiTransferPayload,
-        items: items.map(({ sku, nama_produk, harga, qty }) => ({ sku, nama_produk, harga, qty }))
-      };
+  nama: document.getElementById("nama").value.trim(),
+  no_wa: document.getElementById("noWa").value.trim(),
+  metode_kirim: document.getElementById("metodeKirim").value,
+  metode_pembayaran: metodeBayarEl.value, // pastikan ini persis
+  alamat: document.getElementById("alamat").value.trim(),
+  catatan: document.getElementById("catatan").value.trim(),
+  total_belanja: totalBelanja,
+  bukti_transfer: buktiTransferPayload,
+  items: items.map(({ sku, nama_produk, harga, qty }) => ({ sku, nama_produk, harga, qty }))
+};
 
       try {
         // Menggunakan mode no-cors agar Apps Script Web App menerima POST tanpa blokir CORS browser
