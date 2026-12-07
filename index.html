@@ -319,6 +319,13 @@
       font-size: 0.92rem;
     }
 
+    .form-group input[type="file"] {
+      padding: 8px;
+      border: 1px dashed #9ca3af;
+      background: #f9fafb;
+      cursor: pointer;
+    }
+
     .payment-info {
       display: none;
       margin-top: 10px;
@@ -329,6 +336,31 @@
       font-size: 0.85rem;
       color: #14532d;
       line-height: 1.45;
+    }
+
+    #bukti-transfer-wrapper {
+      display: none;
+      margin-top: 12px;
+    }
+
+    #nama-file {
+      display: block;
+      margin-top: 5px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    #preview-container {
+      display: none;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    #preview-gambar {
+      max-width: 100%;
+      max-height: 190px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
     }
 
     .total-box {
@@ -433,6 +465,21 @@
 
         <div id="infoPembayaran" class="payment-info"></div>
 
+        <!-- Kolom Bukti Transfer -->
+        <div id="bukti-transfer-wrapper" class="form-group">
+          <label for="bukti-transfer">Upload Bukti Transfer (JPG, PNG, PDF) *</label>
+          <input
+            type="file"
+            id="bukti-transfer"
+            name="bukti_transfer"
+            accept=".jpg,.jpeg,.png,.pdf"
+          />
+          <small id="nama-file">Belum ada file dipilih (Maks. 5MB)</small>
+          <div id="preview-container">
+            <img id="preview-gambar" src="" alt="Preview Bukti Transfer" />
+          </div>
+        </div>
+
         <div class="form-group">
           <label for="alamat">Alamat Lengkap / Patokan *</label>
           <textarea id="alamat" rows="2" required placeholder="Isi alamat antar atau tulis 'Ambil di kasir'"></textarea>
@@ -460,6 +507,7 @@
     let allProducts = [];
     let selectedCategory = "SEMUA";
     let cart = {}; // key: SKU_Olsera, value: { sku, nama_produk, harga, qty, stok }
+    let buktiTransferPayload = null;
 
     const formatRp = (num) => "Rp" + Number(num || 0).toLocaleString("id-ID");
 
@@ -599,6 +647,24 @@
 
     const metodeBayarEl = document.getElementById("metodeBayar");
     const infoPembayaranEl = document.getElementById("infoPembayaran");
+    const buktiWrapperEl = document.getElementById("bukti-transfer-wrapper");
+    const inputBukti = document.getElementById("bukti-transfer");
+    const namaFileText = document.getElementById("nama-file");
+    const previewContainer = document.getElementById("preview-container");
+    const previewGambar = document.getElementById("preview-gambar");
+
+    function resetBukti() {
+      buktiTransferPayload = null;
+      inputBukti.value = "";
+      namaFileText.textContent = "Belum ada file dipilih (Maks. 5MB)";
+      previewContainer.style.display = "none";
+      previewGambar.src = "";
+    }
+
+    function isNonCashPayment() {
+      const val = metodeBayarEl.value;
+      return val.startsWith("Transfer BRI") || val === "QRIS";
+    }
 
     function updateInfoPembayaran() {
       const val = metodeBayarEl.value;
@@ -608,19 +674,65 @@
           <div><strong>Transfer Bank BRI</strong></div>
           <div>No. Rekening: <strong>2250010000503562</strong></div>
           <div>Atas Nama: <strong>CALVIN FERNANDO</strong></div>
-          <div style="margin-top:4px; font-size:0.78rem; color:#166534;">Silakan transfer sesuai Total Belanja lalu kirim bukti bayar ke WhatsApp admin.</div>
+          <div style="margin-top:4px; font-size:0.78rem; color:#166534;">Silakan transfer sesuai Total Belanja lalu unggah bukti transfer di bawah.</div>
         `;
       } else if (val === "QRIS") {
         infoPembayaranEl.style.display = "block";
         infoPembayaranEl.innerHTML = `
           <div><strong>Pembayaran QRIS</strong></div>
-          <div style="font-size:0.78rem; color:#166534; margin-top:2px;">Admin akan mengirimkan kode QRIS / panduan pembayaran setelah pesanan masuk.</div>
+          <div style="font-size:0.78rem; color:#166534; margin-top:2px;">Silakan selesaikan pembayaran QRIS lalu unggah bukti pembayaran di bawah.</div>
         `;
       } else {
         infoPembayaranEl.style.display = "none";
         infoPembayaranEl.innerHTML = "";
       }
+
+      if (isNonCashPayment()) {
+        buktiWrapperEl.style.display = "block";
+        inputBukti.required = true;
+      } else {
+        buktiWrapperEl.style.display = "none";
+        inputBukti.required = false;
+        resetBukti();
+      }
     }
+
+    inputBukti.addEventListener("change", function () {
+      const file = this.files[0];
+
+      if (!file) {
+        resetBukti();
+        return;
+      }
+
+      // Validasi ukuran maksimal 5MB
+      const maxSize = 5 * 1024 * 1024;
+      if (file.size > maxSize) {
+        alert("Ukuran file terlalu besar! Maksimal 5MB.");
+        resetBukti();
+        return;
+      }
+
+      namaFileText.textContent = "File terpilih: " + file.name;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const dataUrl = e.target.result;
+        buktiTransferPayload = {
+          nama_file: file.name,
+          tipe_file: file.type || "application/octet-stream",
+          base64: String(dataUrl).split(",")[1] || ""
+        };
+
+        if (file.type.startsWith("image/")) {
+          previewGambar.src = dataUrl;
+          previewContainer.style.display = "block";
+        } else {
+          previewContainer.style.display = "none";
+        }
+      };
+      reader.readAsDataURL(file);
+    });
 
     metodeBayarEl.addEventListener("change", updateInfoPembayaran);
     updateInfoPembayaran();
@@ -655,6 +767,11 @@
       const { items, totalBelanja } = getCartSummary();
       if (items.length === 0) return;
 
+      if (isNonCashPayment() && !buktiTransferPayload) {
+        alert("Silakan unggah bukti transfer terlebih dahulu.");
+        return;
+      }
+
       const submitBtn = document.getElementById("submitOrderBtn");
       submitBtn.disabled = true;
       submitBtn.textContent = "Mengirim pesanan...";
@@ -667,6 +784,7 @@
         alamat: document.getElementById("alamat").value.trim(),
         catatan: document.getElementById("catatan").value.trim(),
         total_belanja: totalBelanja,
+        bukti_transfer: buktiTransferPayload,
         items: items.map(({ sku, nama_produk, harga, qty }) => ({ sku, nama_produk, harga, qty }))
       };
 
@@ -682,6 +800,7 @@
         alert("Pesanan berhasil dikirim! Admin swalayan akan segera memproses pesanan Anda.");
         cart = {};
         document.getElementById("checkoutForm").reset();
+        resetBukti();
         updateInfoPembayaran();
         document.getElementById("checkoutModal").classList.remove("show");
         updateCartBar();
@@ -696,48 +815,5 @@
 
     loadProducts();
   </script>
-</body>
-</html>
-<script>
-    const inputBukti = document.getElementById("bukti-transfer");
-    const namaFileText = document.getElementById("nama-file");
-    const previewContainer = document.getElementById("preview-container");
-    const previewGambar = document.getElementById("preview-gambar");
-
-    inputBukti.addEventListener("change", function () {
-      const file = this.files[0];
-
-      if (!file) {
-        namaFileText.textContent = "Belum ada file dipilih (Maks. 5MB)";
-        previewContainer.style.display = "none";
-        return;
-      }
-
-      // Validasi ukuran maksimal 5MB
-      const maxSize = 5 * 1024 * 1024;
-      if (file.size > maxSize) {
-        alert("Ukuran file terlalu besar! Maksimal 5MB.");
-        this.value = "";
-        namaFileText.textContent = "Belum ada file dipilih (Maks. 5MB)";
-        previewContainer.style.display = "none";
-        return;
-      }
-
-      namaFileText.textContent = "File terpilih: " + file.name;
-
-      // Tampilkan preview jika file berupa gambar
-      if (file.type.startsWith("image/")) {
-        const reader = new FileReader();
-        reader.onload = function (e) {
-          previewGambar.src = e.target.result;
-          previewContainer.style.display = "block";
-        };
-        reader.readAsDataURL(file);
-      } else {
-        previewContainer.style.display = "none";
-      }
-    });
-  </script>
-
 </body>
 </html>
