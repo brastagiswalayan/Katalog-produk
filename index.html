@@ -662,13 +662,15 @@
     }
 
     function isNonCashPayment() {
-      const val = metodeBayarEl.value;
-      return val.startsWith("Transfer BRI") || val === "QRIS";
+      const val = metodeBayarEl.value.toLowerCase();
+      return val.includes("transfer") || val.includes("qris");
     }
 
     function updateInfoPembayaran() {
       const val = metodeBayarEl.value;
-      if (val.startsWith("Transfer BRI")) {
+      const valLower = val.toLowerCase();
+
+      if (valLower.includes("transfer")) {
         infoPembayaranEl.style.display = "block";
         infoPembayaranEl.innerHTML = `
           <div><strong>Transfer Bank BRI</strong></div>
@@ -676,7 +678,7 @@
           <div>Atas Nama: <strong>CALVIN FERNANDO</strong></div>
           <div style="margin-top:4px; font-size:0.78rem; color:#166534;">Silakan transfer sesuai Total Belanja lalu unggah bukti transfer di bawah.</div>
         `;
-      } else if (val === "QRIS") {
+      } else if (valLower.includes("qris")) {
         infoPembayaranEl.style.display = "block";
         infoPembayaranEl.innerHTML = `
           <div><strong>Pembayaran QRIS</strong></div>
@@ -696,7 +698,7 @@
         resetBukti();
       }
     }
-
+    
     inputBukti.addEventListener("change", function () {
       const file = this.files[0];
 
