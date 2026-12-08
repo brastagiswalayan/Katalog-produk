@@ -30,24 +30,54 @@
     }
 
     header {
-      background: var(--primary);
       color: #fff;
-      padding: 16px;
+      padding: 18px 16px;
       position: sticky;
       top: 0;
       z-index: 20;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      background-color: var(--primary-dark);
+      background-image:
+        linear-gradient(135deg, rgba(25, 77, 54, 0.88), rgba(36, 106, 75, 0.82)),
+        url("./header-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      overflow: hidden;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 4px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .brand-text {
+      min-width: 0;
     }
 
     .header-title {
       font-size: 1.1rem;
       font-weight: 700;
+      line-height: 1.25;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
     }
 
     .header-sub {
       font-size: 0.8rem;
-      opacity: 0.9;
+      opacity: 0.95;
       margin-top: 2px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
     }
 
     .search-box {
@@ -63,6 +93,7 @@
       border: none;
       font-size: 0.95rem;
       outline: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
     .categories {
@@ -401,8 +432,18 @@
 <body>
 
   <header>
-    <div class="header-title">Brastagi Swalayan — Katalog Belanja</div>
-    <div class="header-sub">Belanja Hemat, Ingat Brastagi Swalayan</div>
+    <div class="header-top">
+      <img
+        src="./logo.png"
+        alt="Logo Brastagi Swalayan"
+        class="brand-logo"
+        onerror="this.style.display='none';"
+      />
+      <div class="brand-text">
+        <div class="header-title">Brastagi Swalayan — Katalog Belanja</div>
+        <div class="header-sub">Belanja Hemat, Ingat Brastagi Swalayan</div>
+      </div>
+    </div>
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="Cari nama produk atau SKU..." />
     </div>
